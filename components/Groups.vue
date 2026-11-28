@@ -182,6 +182,10 @@ watchEffect(() => {
     }
 })
 
+watch(isPublic, (value) => {
+    generateSecureLink.value = value
+})
+
 const { mutate: saveNewGroup, isPending: savingNewGroup } = useMutation({
     mutationFn: async (request: any) => {
         await $fetch('/api/groups/new-group', {
