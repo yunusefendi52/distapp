@@ -49,21 +49,17 @@
                         data-testid="group_copy_link_btn" />
                 </div>
                 <div class="flex flex-row flex-wrap gap-2">
-                    <Button v-if="detailGroup?.isPublic" icon="pi pi-shield" severity="secondary" outlined
-                        :label="detailGroup?.secureLink ? 'Change secure link' : 'Set secure link'"
+                    <Button v-if="detailGroup?.isPublic" icon="pi pi-shield" outlined
+                        :label="detailGroup?.secureLink ? 'Edit secure link' : 'Set secure link'"
                         aria-label="Set secure link"
-                        v-tooltip.top="detailGroup?.secureLink ? 'Change secure link' : 'Set secure link'"
+                        v-tooltip.top="detailGroup?.secureLink ? 'Edit secure link' : 'Set secure link'"
                         @click="openSecureLinkDialog" data-testid="group_secure_link_btn" />
-                    <Button v-if="detailGroup?.secureLink" icon="pi pi-shield" severity="danger" outlined
-                        label="Remove secure link" aria-label="Remove secure link"
-                        v-tooltip.top="'Remove secure link'" :loading="removeSecureLinkIsPending"
-                        @click="removeSecureLinkConfirm" data-testid="group_remove_secure_link_btn" />
-                    <Button icon="pi pi-qrcode" severity="secondary" outlined aria-label="Show QR code"
+                    <Button icon="pi pi-qrcode" outlined aria-label="Show QR code"
                         v-tooltip.top="'Show QR code'" @click="() => showQrLink = true" data-testid="group_qr_btn" />
-                    <Button icon="pi pi-user" severity="secondary" outlined aria-label="Manage testers"
+                    <Button icon="pi pi-user" outlined aria-label="Manage testers"
                         v-tooltip.top="'Manage testers'" @click="() => showManageApptester = true"
                         data-testid="group_testers_btn" />
-                    <Button icon="pi pi-pencil" severity="secondary" outlined aria-label="Group settings"
+                    <Button icon="pi pi-pencil" outlined aria-label="Group settings"
                         v-tooltip.top="'Group settings'" @click="() => groupSettings = true"
                         data-testid="group_settings_btn" />
                 </div>
@@ -132,10 +128,15 @@
                     {{ secureLinkError }}
                 </small>
             </div>
-            <div class="flex justify-end gap-2">
-                <Button type="button" label="Cancel" severity="secondary" @click="showSecureLinkDialog = false" />
-                <Button type="submit" label="Save" :loading="saveSecureLinkPending"
-                    data-testid="secure_link_save_btn" />
+            <div class="flex items-center gap-2" :class="detailGroup?.secureLink ? 'justify-between' : 'justify-end'">
+                <Button v-if="detailGroup?.secureLink" type="button" label="Remove" severity="danger" text
+                    :loading="removeSecureLinkIsPending" @click="removeSecureLinkConfirm"
+                    data-testid="group_remove_secure_link_btn" />
+                <div class="flex gap-2">
+                    <Button type="button" label="Cancel" severity="secondary" @click="showSecureLinkDialog = false" />
+                    <Button type="submit" label="Save" :loading="saveSecureLinkPending"
+                        data-testid="secure_link_save_btn" />
+                </div>
             </div>
         </form>
     </Dialog>
@@ -256,7 +257,7 @@ const secureLinkInput = ref('')
 const secureLinkError = ref('')
 
 const openSecureLinkDialog = () => {
-    secureLinkInput.value = detailGroup.value?.secureLink ?? ''
+    secureLinkInput.value = detailGroup.value?.secureLink ?? generateSecureLink()
     secureLinkError.value = ''
     showSecureLinkDialog.value = true
 }
@@ -310,6 +311,7 @@ const { mutate: removeSecureLinkApi, isPending: removeSecureLinkIsPending } = us
         })
     },
     onSuccess: () => {
+        showSecureLinkDialog.value = false
         executeListGroups()
     },
 })
