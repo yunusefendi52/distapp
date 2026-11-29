@@ -95,7 +95,7 @@ jobs:
           platforms: linux/${{ matrix.architecture }}
           push: ${{ github.ref == 'refs/heads/main' }}
           tags: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/distapp:build-${{ github.run_id }}-${{ matrix.architecture }}
+            ${{ secrets.DOCKERHUB_USERNAME }}/distapp:build-${{ github.run_number }}-${{ matrix.architecture }}
 
   create-manifest:
     needs: [build-image]
@@ -116,5 +116,5 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/distapp:latest
           sources: |
-            ${{ secrets.DOCKERHUB_USERNAME }}/distapp:build-${{ github.run_id }}-amd64
-            ${{ secrets.DOCKERHUB_USERNAME }}/distapp:build-${{ github.run_id }}-arm64
+            ${{ secrets.DOCKERHUB_USERNAME }}/distapp:build-${{ github.run_number }}-amd64
+            ${{ secrets.DOCKERHUB_USERNAME }}/distapp:build-${{ github.run_number }}-arm64
