@@ -164,5 +164,7 @@ echo "Admin Username: admin"
 echo "Admin Password: $adminPass"
 echo "S3 Endpoint: $s3Endpoint"
 echo "Open http://localhost:3000"
+echo
+echo "To change configuration, edit $workDir/docker-compose.env"
 
 echo "completed at: $(date -u '+%Y-%m-%dT%H:%M:%SZ')" >.completed
