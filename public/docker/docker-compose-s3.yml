@@ -6,7 +6,7 @@ services:
   seaweedfs:
     image: chrislusf/seaweedfs:4.55
     ports:
-      - "5533:8333"
+      - "5733:8333"
     command: "mini -dir=/data -ip.bind=0.0.0.0 -s3.port=8333 -webdav=false -admin.ui=false -s3.port.iceberg=0 -s3.port.lance=0 -s3.allowedOrigins=${S3_ALLOWED_ORIGINS}"
     env_file:
       - docker-compose.env

@@ -52,7 +52,7 @@ describe('install.sh', () => {
     expect(existsSync(join(workDir, '.completed'))).toBe(true)
 
     const env = readFileSync(join(workDir, 'docker-compose.env'), 'utf8')
-    expect(env).toContain('NUXT_S3_ENDPOINT=http://localhost:5533')
+    expect(env).toContain('NUXT_S3_ENDPOINT=http://localhost:5733')
     expect(env).toContain('NUXT_LOCAL_AUTHS=admin=adminpass')
 
     expect(env).toMatch(/^AWS_ACCESS_KEY_ID=.+/m)

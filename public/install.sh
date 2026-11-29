@@ -91,8 +91,8 @@ else
     echo "Setting up a bundled SeaweedFS S3 service."
     s3AccessKey=${s3AccessKey:-$(gen_access_key)}
     s3SecretKey=${s3SecretKey:-$(gen_password)}
-    distapp_install_read "Enter S3 endpoint reachable by DistApp and end-user devices (default: http://localhost:5533): " s3Endpoint
-    s3Endpoint=${s3Endpoint:-http://localhost:5533}
+    distapp_install_read "Enter S3 endpoint reachable by DistApp and end-user devices (default: http://localhost:5733): " s3Endpoint
+    s3Endpoint=${s3Endpoint:-http://localhost:5733}
     s3Region="auto"
 fi
 
@@ -165,7 +165,7 @@ echo
 echo "Admin Username: admin"
 echo "Admin Password: $adminPass"
 echo "S3 Endpoint: $s3Endpoint"
-echo "Open http://localhost:3000"
+echo "Open http://localhost:8754"
 echo
 echo "To change configuration, edit $workDir/docker-compose.env"
 

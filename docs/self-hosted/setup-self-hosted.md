@@ -10,7 +10,7 @@
 DistApp requires an S3-compatible storage service. It must be reachable from end-user devices that upload and download artifacts (internet or local network), because DistApp uses signed URLs.
 
 - **Have S3 already?** Make sure there is a bucket named `distapp`, then provide its endpoint, region, access key, and secret key during [Setup DistApp](#setup-distapp).
-- **Don’t have S3?** The install script can set up a bundled [SeaweedFS](https://github.com/seaweedfs/seaweedfs) S3 service.
+- **Don’t have S3?** The install script can set up a bundled [SeaweedFS](https://github.com/seaweedfs/seaweedfs) S3 service (default port `5733`).
 
 ::: warning
 The bundled SeaweedFS setup is a bootstrap starting point. Review it for your security and compliance requirements before use.
@@ -33,11 +33,15 @@ curl -fsSL https://distapp.app/install.sh | bash
 
 Then run the `docker compose` command printed by the script.
 
-Now you can access it in http://localhost:3000.
+Now you can access it in http://localhost:8754.
 
-The default port is 3000, you can change the host port (left side) in docker-compose.yml. Example port 5173:
+You can change the host port (left side) in `docker-compose.yml`, for example:
 
 ```yaml
 ports:
-    - 3000:3000 -> 5173:3000
+  - "5173:3000"
 ```
+
+::: tip
+Existing installations may still publish DistApp on port `3000`.
+:::
