@@ -4,7 +4,13 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+    paths-ignore: &install_script_paths
+      - 'public/install.sh'
+      - 'public/docker/**'
+      - 'tests/install-script/**'
+      - '.github/workflows/install-script.yml'
   pull_request:
+    paths-ignore: *install_script_paths
 
 jobs:
   deploy:
