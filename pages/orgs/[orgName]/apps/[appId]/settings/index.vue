@@ -71,7 +71,10 @@ const detailApp = useFetch('/api/detail-app', {
 })
 const { status } = detailApp
 
-const title = useTitleApp('Apps Settings')
+const title = useTitleApp(computed(() => {
+    const appDisplayName = detailApp.data.value?.displayName
+    return appDisplayName ? `${appDisplayName} Settings` : 'Settings'
+}))
 </script>
 
 <style></style>
