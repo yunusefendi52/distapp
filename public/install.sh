@@ -159,14 +159,41 @@ if [[ ! "$hasS3" =~ ^[Yy]$ ]]; then
     echo "Bundled S3 compose prepared in docker-compose.yml. Review it and start it when ready."
 fi
 
-echo "Docker compose configured in $workDir"
-echo "Now run 'docker compose -f \"$workDir/docker-compose.yml\" up -d'"
+if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+    BOLD=$'\033[1m'
+    GREEN=$'\033[32m'
+    DIM=$'\033[2m'
+    RESET=$'\033[0m'
+else
+    BOLD=''
+    GREEN=''
+    DIM=''
+    RESET=''
+fi
+
+echo_style() {
+    local style_name="$1"
+    shift
+    local style_code=""
+    case "$style_name" in
+        bold) style_code="$BOLD" ;;
+        green_bold) style_code="${GREEN}${BOLD}" ;;
+        dim) style_code="$DIM" ;;
+    esac
+    printf '%s%s%s\n' "$style_code" "$*" "$RESET"
+}
+
+echo_style green_bold "DistApp is ready"
+echo_style dim "Files written to $workDir"
 echo
-echo "Admin Username: admin"
-echo "Admin Password: $adminPass"
-echo "S3 Endpoint: $s3Endpoint"
-echo "Open http://localhost:8754"
+echo_style bold "Credentials"
+echo "  Admin username: admin"
+echo "  Admin password: $adminPass"
+echo "  S3 endpoint:    $s3Endpoint"
 echo
-echo "To change configuration, edit $workDir/docker-compose.env"
+echo_style bold "Next steps"
+echo "  1. Review config:  $workDir/docker-compose.env"
+echo "  2. Start:          docker compose -f \"$workDir/docker-compose.yml\" up -d"
+echo "  3. Open:           $(echo_style green_bold "http://localhost:8754")"
 
 echo "completed at: $(date -u '+%Y-%m-%dT%H:%M:%SZ')" >.completed
