@@ -57,8 +57,8 @@ describe('install.sh', () => {
 
     expect(env).toMatch(/^AWS_ACCESS_KEY_ID=.+/m)
     expect(env).toMatch(/^AWS_SECRET_ACCESS_KEY=.+/m)
-    expect(env).toContain('NUXT_S3_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}')
-    expect(env).toContain('NUXT_S3_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}')
+    expect(env).toMatch(/^NUXT_S3_ACCESS_KEY_ID=.+/m)
+    expect(env).toMatch(/^NUXT_S3_SECRET_ACCESS_KEY=.+/m)
 
     const compose = readFileSync(join(workDir, 'docker-compose.yml'), 'utf8')
     expect(compose).toContain('include:')
@@ -80,8 +80,8 @@ describe('install.sh', () => {
     expect(env).toContain('NUXT_S3_REGION=us-east-1')
     expect(env).toContain('AWS_ACCESS_KEY_ID=access123')
     expect(env).toContain('AWS_SECRET_ACCESS_KEY=secret123')
-    expect(env).toContain('NUXT_S3_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}')
-    expect(env).toContain('NUXT_S3_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}')
+    expect(env).toContain('NUXT_S3_ACCESS_KEY_ID=access123')
+    expect(env).toContain('NUXT_S3_SECRET_ACCESS_KEY=secret123')
 
     expect(existsSync(composeLog)).toBe(false)
     rmSync(workDir, { recursive: true, force: true })

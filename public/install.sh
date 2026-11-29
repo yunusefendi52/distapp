@@ -122,6 +122,8 @@ sed_cmd -e "s|.*NUXT_S3_ENDPOINT=.*|NUXT_S3_ENDPOINT=$s3Endpoint|" docker-compos
 sed_cmd -e "s|.*NUXT_S3_REGION=.*|NUXT_S3_REGION=$s3Region|" docker-compose.env
 sed_cmd -e "s|^AWS_ACCESS_KEY_ID=.*|AWS_ACCESS_KEY_ID=$s3AccessKey|" docker-compose.env
 sed_cmd -e "s|^AWS_SECRET_ACCESS_KEY=.*|AWS_SECRET_ACCESS_KEY=$s3SecretKey|" docker-compose.env
+sed_cmd -e "s|^NUXT_S3_ACCESS_KEY_ID=.*|NUXT_S3_ACCESS_KEY_ID=$s3AccessKey|" docker-compose.env
+sed_cmd -e "s|^NUXT_S3_SECRET_ACCESS_KEY=.*|NUXT_S3_SECRET_ACCESS_KEY=$s3SecretKey|" docker-compose.env
 sed_cmd -e "s|.*NUXT_JWT_KEY=.*|NUXT_JWT_KEY=$(gen_password)|" docker-compose.env
 sed_cmd -e "s|.*NUXT_APP_CONFIG_API_AUTH_KEY=.*|NUXT_APP_CONFIG_API_AUTH_KEY=$(gen_password)|" docker-compose.env
 
