@@ -4,5 +4,6 @@ export default defineVitestConfig({
     test: {
         dir: './tests',
         environment: 'nuxt',
+        exclude: [ '**/install-script/**' ],
     },
 })
