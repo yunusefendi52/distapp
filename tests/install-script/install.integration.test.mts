@@ -37,10 +37,17 @@ function runDockerCompose(args: string[], cwd: string, timeout = 180000) {
   return result
 }
 
+function getTmpRoot() {
+  const tmpRoot = '/tmp'
+  if (existsSync(tmpRoot)) return tmpRoot
+  return tmpdir()
+}
+
 describe.skipIf(!shouldRunIntegration || !dockerComposeAvailable)('install.sh integration', () => {
   test('bundled s3 path installs and starts the full DistApp stack', async () => {
-    const workDir = mkdtempSync(join(tmpdir(), 'distapp-install-int-'))
-    console.log(`Install script integration workDir: ${workDir}`)
+    const workDir = mkdtempSync(join(getTmpRoot(), 'distapp-install-int-'))
+    const distappDir = join(workDir, 'distapp')
+    console.log(`Install script integration workDir: ${distappDir}`)
 
     const s3EndpointForHost = 'http://127.0.0.1:5533'
     const s3EndpointForDistAppContainer = 'http://host.docker.internal:5533'
@@ -62,18 +69,18 @@ describe.skipIf(!shouldRunIntegration || !dockerComposeAvailable)('install.sh in
       })
 
       expect(installResult.status, installResult.stdout + installResult.stderr).toBe(0)
-      expect(existsSync(join(workDir, 'docker-compose-s3.yml'))).toBe(false)
-      expect(existsSync(join(workDir, 'docker-compose.yml'))).toBe(true)
-      expect(existsSync(join(workDir, '.env'))).toBe(true)
+      expect(existsSync(join(distappDir, 'docker-compose.yml'))).toBe(true)
+      expect(existsSync(join(distappDir, 'docker-compose-s3.yml'))).toBe(true)
+      expect(existsSync(join(distappDir, 'docker-compose.env'))).toBe(true)
 
-      const envPath = join(workDir, 'docker-compose.env')
+      const envPath = join(distappDir, 'docker-compose.env')
       const envContent = readFileSync(envPath, 'utf8').replace(
         /NUXT_S3_ENDPOINT=.*/g,
         `NUXT_S3_ENDPOINT=${s3EndpointForDistAppContainer}`,
       )
       writeFileSync(envPath, envContent)
 
-      const composePath = join(workDir, 'docker-compose.yml')
+      const composePath = join(distappDir, 'docker-compose.yml')
       const composeContent = readFileSync(composePath, 'utf8').replace(
         /services:\s*\n  distapp:/,
         `services:
@@ -84,7 +91,7 @@ describe.skipIf(!shouldRunIntegration || !dockerComposeAvailable)('install.sh in
       writeFileSync(composePath, composeContent)
 
       console.log('Starting docker compose stack from docker-compose.yml...')
-      const stackStartResult = runDockerCompose(['-f', 'docker-compose.yml', 'up', '-d'], workDir, 300000)
+      const stackStartResult = runDockerCompose(['-f', 'docker-compose.yml', 'up', '-d'], distappDir, 300000)
       expect(stackStartResult.status, stackStartResult.stdout + stackStartResult.stderr).toBe(0)
 
       const s3Reachable = await isHttpReachable(s3EndpointForHost)
@@ -94,8 +101,7 @@ describe.skipIf(!shouldRunIntegration || !dockerComposeAvailable)('install.sh in
       console.log(`DistApp reachable on ${distAppEndpoint}: ${distAppReachable}`)
       expect(distAppReachable).toBe(true)
     } finally {
-      runDockerCompose(['-f', 'docker-compose.yml', 'down', '-v', '--remove-orphans', '--rmi', 'local'], workDir, 180000)
-      rmSync(workDir, { recursive: true, force: true })
+      runDockerCompose(['-f', 'docker-compose.yml', 'down', '-v', '--remove-orphans', '--rmi', 'local'], distappDir, 180000)
     }
   }, 420000)
 })

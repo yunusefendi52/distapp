@@ -7,34 +7,13 @@
 
 ## Setup S3
 
-You can use any Amazon S3-compatible service, such as Cloudflare R2, AWS S3, or a self-hosted option. DistApp uses signed URLs, so the S3 endpoint must be reachable from the end-user devices that upload and download artifacts, either over the internet or your local network.
+DistApp requires an S3-compatible storage service. It must be reachable from end-user devices that upload and download artifacts (internet or local network), because DistApp uses signed URLs.
 
-If you already have a running S3 service, make sure there is a bucket named `distapp` and create an access key and secret key; you'll use them in [Setup DistApp](#setup-distapp).
-
-If you want to self-host S3 with SeaweedFS, use the sample compose file below as a bootstrap starting point. Download it, create a `.env` file with your S3 credentials, then start it.
-
-```bash
-curl -fsSL https://distapp.app/docker/docker-compose-s3.yml -o docker-compose-s3.yml
-
-cat > .env <<'ENV'
-S3_ACCESS_KEY_ID=your-access-key
-S3_SECRET_ACCESS_KEY=your-secret-key
-ENV
-
-docker compose -f docker-compose-s3.yml up -d
-```
-
-Use the same access key, secret key, and endpoint when configuring DistApp:
-```bash
-NUXT_S3_ENDPOINT=http://localhost:5533
-NUXT_S3_ACCESS_KEY_ID=your-access-key
-NUXT_S3_SECRET_ACCESS_KEY=your-secret-key
-```
-
-Make sure the S3 endpoint is reachable from the end-user devices that upload and download artifacts, whether they are on the internet or your local network. Configure SSL/TLS as needed for your setup, such as through a load balancer or reverse proxy.
+- **Have S3 already?** Make sure there is a bucket named `distapp`, then provide its endpoint, region, access key, and secret key during [Setup DistApp](#setup-distapp).
+- **Don’t have S3?** The install script can set up a bundled [SeaweedFS](https://github.com/seaweedfs/seaweedfs) S3 service.
 
 ::: warning
-This SeaweedFS compose file is a bootstrap suggestion. Review and follow your own security and compliance requirements before using it in production.
+The bundled SeaweedFS setup is a bootstrap starting point. Review it for your security and compliance requirements before use.
 :::
 
 ::: tip
@@ -43,23 +22,16 @@ If you happen to use load balancer (i.e nginx) and encounter a **413 (Request En
 
 ## Setup DistApp
 
-First, create a diretory to store all the configurations
-
-``` bash
-mkdir -p distapp && cd distapp
-```
-
-And then run script below and follow the guide to setup S3
+Run the install script below and follow the guide to set up S3. By default it creates a `distapp` directory in your current location, downloads the compose configuration there, and tells you the `docker compose` command to run.
 
 ```bash
 curl -fsSL https://distapp.app/install.sh | bash
+
+# Optional: install into a specific parent directory (creates /opt/distapp)
+# DISTAPP_INSTALL_WORKDIR=/opt curl -fsSL https://distapp.app/install.sh | bash
 ```
 
-Then you can run DistApp
-
-```bash
-docker compose up -d
-```
+Then run the `docker compose` command printed by the script.
 
 Now you can access it in http://localhost:3000.
 
