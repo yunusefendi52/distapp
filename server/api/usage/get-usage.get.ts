@@ -10,7 +10,7 @@ export default defineEventHandler(async event => {
         .rightJoin(tables.organizationsPeople, eq(tables.organizationsPeople.organizationId, tables.artifacts.organizationId))
         .rightJoin(tables.organizations, eq(tables.organizations.id, tables.organizationsPeople.organizationId))
         .rightJoin(tables.users, eq(tables.users.id, tables.organizationsPeople.userId))
-        .groupBy(tables.organizations.name)
+        .groupBy(tables.organizations.id, tables.organizations.displayName, tables.organizations.name)
         .where(and(
             eq(tables.users.id, userId),
             eq(tables.organizationsPeople.role, 'owner'),
@@ -18,16 +18,24 @@ export default defineEventHandler(async event => {
 
     const firstOrgId = usages.find(e => true)?.orgId
     if (!firstOrgId) {
-        throw createError({
-            message: 'No org id found',
-        })
+        const {
+            APP_LIMIT_SIZE_ARTIFACT_MB,
+            APP_LIMIT_PRO_SIZE_ARTIFACT_MB,
+        } = useRuntimeConfig(event)
+        const ownerUserSubs = await getUserSubFromDb(event)
+        const isSubsActive = checkIfSubsActive(event, ownerUserSubs)
+        return {
+            totalStorage: 0,
+            maxUserArtifactSize: isSubsActive ? APP_LIMIT_PRO_SIZE_ARTIFACT_MB : APP_LIMIT_SIZE_ARTIFACT_MB,
+            usages: [] as typeof usages,
+        }
     }
 
     const [userFeature, artifactSize] = await Promise.all([getUserFeature(event, firstOrgId), getArtifactSizeByOrg(event, firstOrgId)])
     const maxUserArtifactSize = userFeature.artifactSizeLimit
 
     return {
-        totalStorage: artifactSize.artifactSize,
+        totalStorage: artifactSize.artifactSize || 0,
         maxUserArtifactSize,
         usages,
     }
