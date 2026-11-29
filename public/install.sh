@@ -105,13 +105,30 @@ sed_cmd -e "s|.*NUXT_APP_CONFIG_API_AUTH_KEY=.*|NUXT_APP_CONFIG_API_AUTH_KEY=$(g
 distapp_install_fetch "https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose.yml" "docker-compose.yml"
 
 if [[ ! "$hasS3" =~ ^[Yy]$ ]]; then
-    distapp_install_fetch "https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose-s3.yml" "docker-compose-s3.yml"
     cat >.env <<ENV
 S3_ACCESS_KEY_ID=$s3AccessKey
 S3_SECRET_ACCESS_KEY=$s3SecretKey
 ENV
-    distapp_install_docker_compose -f "$workDir/docker-compose-s3.yml" up -d
-    echo "Bundled S3 started at $s3Endpoint"
+    s3Source=""
+    if [[ -n "${DISTAPP_INSTALL_BASE_URL:-}" ]]; then
+        s3Source="${DISTAPP_INSTALL_BASE_URL%/}/docker-compose-s3.yml"
+    else
+        s3Source="https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose-s3.yml"
+    fi
+    if [[ -f "$s3Source" ]]; then
+        cat "$s3Source" | distapp_install_docker_compose \
+            -f "$workDir/docker-compose.yml" \
+            -f - \
+            config --no-normalize --no-interpolate --no-path-resolution \
+            -o "$workDir/docker-compose.yml"
+    else
+        curl -fsSL "$s3Source" | distapp_install_docker_compose \
+            -f "$workDir/docker-compose.yml" \
+            -f - \
+            config --no-normalize --no-interpolate --no-path-resolution \
+            -o "$workDir/docker-compose.yml"
+    fi
+    echo "Bundled S3 compose prepared in docker-compose.yml. Review it and start it when ready."
 fi
 
 echo "Docker compose configured in $workDir"

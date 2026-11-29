@@ -33,11 +33,13 @@ function runInstall(input: string) {
 }
 
 describe('install.sh', () => {
-  test('bundled s3 path creates s3 compose and env', () => {
+  test('bundled s3 path prepares single docker-compose.yml', () => {
     const { result, workDir, composeLog } = runInstall('adminpass\nn\n\n')
     expect(result.status).toBe(0)
     expect(result.stdout).toContain('Setting up a bundled SeaweedFS S3 service.')
-    expect(existsSync(join(workDir, 'docker-compose-s3.yml'))).toBe(true)
+    expect(result.stdout).toContain('docker-compose.yml')
+    expect(result.stdout).not.toContain('docker-compose.merged.yml')
+    expect(existsSync(join(workDir, 'docker-compose.yml'))).toBe(true)
     expect(existsSync(join(workDir, '.env'))).toBe(true)
     expect(existsSync(join(workDir, '.completed'))).toBe(true)
 
@@ -50,19 +52,22 @@ describe('install.sh', () => {
     expect(s3Env).toMatch(/S3_SECRET_ACCESS_KEY=.+/)
 
     const compose = readFileSync(composeLog, 'utf8')
-    expect(compose).toContain(`-f ${workDir}/docker-compose-s3.yml up -d`)
+    expect(compose).toContain('config --no-normalize --no-interpolate --no-path-resolution')
+    expect(compose).toContain(`-f ${workDir}/docker-compose.yml -f -`)
+    expect(compose).toContain(`-o ${workDir}/docker-compose.yml`)
+    expect(compose).not.toContain('docker-compose-s3.yml')
+    expect(compose).not.toContain(' up -d')
 
     rmSync(workDir, { recursive: true, force: true })
   })
 
-  test('existing s3 path does not create bundled s3 files', () => {
-    const { result, workDir, composeLog } = runInstall('adminpass\ny\nhttps://s3.example.com\nus-east-1\naccess123\nsecret123\n')
+  test('existing s3 path uses provided s3 config without bundled setup', () => {
+    const { result, workDir, composeLog } = runInstall('adminpass\ny\nhttps://s3.example.localhost\nus-east-1\naccess123\nsecret123\n')
     expect(result.status).toBe(0)
-    expect(existsSync(join(workDir, 'docker-compose-s3.yml'))).toBe(false)
     expect(existsSync(join(workDir, '.env'))).toBe(false)
 
     const env = readFileSync(join(workDir, 'docker-compose.env'), 'utf8')
-    expect(env).toContain('NUXT_S3_ENDPOINT=https://s3.example.com')
+    expect(env).toContain('NUXT_S3_ENDPOINT=https://s3.example.localhost')
     expect(env).toContain('NUXT_S3_REGION=us-east-1')
     expect(env).toContain('NUXT_S3_ACCESS_KEY_ID=access123')
     expect(env).toContain('NUXT_S3_SECRET_ACCESS_KEY=secret123')

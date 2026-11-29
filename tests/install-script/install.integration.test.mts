@@ -62,7 +62,7 @@ describe.skipIf(!shouldRunIntegration || !dockerComposeAvailable)('install.sh in
       })
 
       expect(installResult.status, installResult.stdout + installResult.stderr).toBe(0)
-      expect(existsSync(join(workDir, 'docker-compose-s3.yml'))).toBe(true)
+      expect(existsSync(join(workDir, 'docker-compose-s3.yml'))).toBe(false)
       expect(existsSync(join(workDir, 'docker-compose.yml'))).toBe(true)
       expect(existsSync(join(workDir, '.env'))).toBe(true)
 
@@ -73,45 +73,28 @@ describe.skipIf(!shouldRunIntegration || !dockerComposeAvailable)('install.sh in
       )
       writeFileSync(envPath, envContent)
 
-      const overridePath = join(workDir, 'docker-compose.override.yml')
-      writeFileSync(
-        overridePath,
+      const composePath = join(workDir, 'docker-compose.yml')
+      const composeContent = readFileSync(composePath, 'utf8').replace(
+        /services:\s*\n  distapp:/,
         `services:
   distapp:
     extra_hosts:
-      - "host.docker.internal:host-gateway"
-`,
+      - "host.docker.internal:host-gateway"`,
       )
+      writeFileSync(composePath, composeContent)
+
+      console.log('Starting docker compose stack from docker-compose.yml...')
+      const stackStartResult = runDockerCompose(['-f', 'docker-compose.yml', 'up', '-d'], workDir, 300000)
+      expect(stackStartResult.status, stackStartResult.stdout + stackStartResult.stderr).toBe(0)
 
       const s3Reachable = await isHttpReachable(s3EndpointForHost)
       expect(s3Reachable).toBe(true)
-
-      console.log('Pulling DistApp docker compose images...')
-      const distAppPullResult = runDockerCompose(
-        ['-f', 'docker-compose.yml', '-f', 'docker-compose.override.yml', 'pull'],
-        workDir,
-        300000,
-      )
-      expect(distAppPullResult.status, distAppPullResult.stdout + distAppPullResult.stderr).toBe(0)
-
-      console.log('Starting DistApp docker compose stack...')
-      const distAppStartResult = runDockerCompose(
-        ['-f', 'docker-compose.yml', '-f', 'docker-compose.override.yml', 'up', '-d'],
-        workDir,
-        300000,
-      )
-      expect(distAppStartResult.status, distAppStartResult.stdout + distAppStartResult.stderr).toBe(0)
 
       const distAppReachable = await isHttpReachable(distAppEndpoint, 60, 2000)
       console.log(`DistApp reachable on ${distAppEndpoint}: ${distAppReachable}`)
       expect(distAppReachable).toBe(true)
     } finally {
-      runDockerCompose(
-        ['-f', 'docker-compose.yml', '-f', 'docker-compose.override.yml', 'down', '-v', '--remove-orphans', '--rmi', 'local'],
-        workDir,
-        180000,
-      )
-      runDockerCompose(['-f', 'docker-compose-s3.yml', 'down', '-v', '--remove-orphans', '--rmi', 'local'], workDir, 180000)
+      runDockerCompose(['-f', 'docker-compose.yml', 'down', '-v', '--remove-orphans', '--rmi', 'local'], workDir, 180000)
       rmSync(workDir, { recursive: true, force: true })
     }
   }, 420000)
