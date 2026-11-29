@@ -1,0 +1,29 @@
+name: Install Script
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &install-script-paths
+      - 'public/install.sh'
+      - 'public/docker/**'
+      - 'tests/install-script/**'
+      - '.github/workflows/install-script.yml'
+  pull_request:
+    paths: *install-script-paths
+
+jobs:
+  test-install-script:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: ".bun-version"
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+      - name: Test install script
+        run: bun run test:install-script
+      - name: Test install script integration
+        run: bun run test:install-script:integration

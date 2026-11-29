@@ -2,34 +2,46 @@
 
 ## Prerequisites
 
-- S3. Should be accessible on the internet. We use signed-url.
+- S3. It must be reachable from the end-user devices that upload and download artifacts, either over the internet or your local network. DistApp uses signed URLs.
 - Docker installed in your server
 
-### Setup S3
+## Setup S3
 
-You can use any Amazon S3 compatible API, such as Cloudflare R2. If you want to host S3 your self you can use minio or seaweeedfs, make sure the service is accessible for download/upload on the internet, we use signed-url for user to download directly on S3 service.
+You can use any Amazon S3-compatible service, such as Cloudflare R2, AWS S3, or a self-hosted option. DistApp uses signed URLs, so the S3 endpoint must be reachable from the end-user devices that upload and download artifacts, either over the internet or your local network.
 
-If you already have running S3 service, make sure there is a bucket "distapp" and create access key and secret key, which we'll use later. Skip this and continue to [Setup DistApp](#setup-distapp)
+If you already have a running S3 service, make sure there is a bucket named `distapp` and create an access key and secret key; you'll use them in [Setup DistApp](#setup-distapp).
 
-If you want to deploy minio yourself, run this sample. Update the key accordingly.
+If you want to self-host S3 with SeaweedFS, use the sample compose file below as a bootstrap starting point. Download it, create a `.env` file with your S3 credentials, then start it.
 
 ```bash
-curl -fsSL https://distapp.app/docker/docker-compose-minio.yml | docker compose -f /dev/stdin up -d
+curl -fsSL https://distapp.app/docker/docker-compose-s3.yml -o docker-compose-s3.yml
+
+cat > .env <<'ENV'
+S3_ACCESS_KEY_ID=your-access-key
+S3_SECRET_ACCESS_KEY=your-secret-key
+ENV
+
+docker compose -f docker-compose-s3.yml up -d
 ```
 
-The default key is:
+Use the same access key, secret key, and endpoint when configuring DistApp:
 ```bash
-Access Key: minioadmin
-Secret Key: 043ec277661d48bebab2972fd6043ebf
+NUXT_S3_ENDPOINT=http://localhost:5533
+NUXT_S3_ACCESS_KEY_ID=your-access-key
+NUXT_S3_SECRET_ACCESS_KEY=your-secret-key
 ```
 
-Make sure the service is accessible on the internet, you also have to make sure SSL is setup, it is up to you how you setup this whether you are using load balancer or access directly
+Make sure the S3 endpoint is reachable from the end-user devices that upload and download artifacts, whether they are on the internet or your local network. Configure SSL/TLS as needed for your setup, such as through a load balancer or reverse proxy.
+
+::: warning
+This SeaweedFS compose file is a bootstrap suggestion. Review and follow your own security and compliance requirements before using it in production.
+:::
 
 ::: tip
 If you happen to use load balancer (i.e nginx) and encounter a **413 (Request Entity Too Large)** error, make sure to configure it to accept request size larger than your package-at least 200MB
 :::
 
-### Setup DistApp
+## Setup DistApp
 
 First, create a diretory to store all the configurations
 

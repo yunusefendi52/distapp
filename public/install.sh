@@ -5,48 +5,91 @@ gen_password() {
     openssl rand -base64 35 | tr -d "=+/"
 }
 
+distapp_install_input="${DISTAPP_INSTALL_INPUT:-/dev/tty}"
+if [[ "$distapp_install_input" != "/dev/tty" ]]; then
+    exec 3<"$distapp_install_input"
+else
+    exec 3</dev/tty
+fi
+distapp_install_read() {
+    local prompt="$1"
+    local __resultvar="$2"
+    local value
+    read -r -p "$prompt" value <&3 || true
+    printf -v "$__resultvar" '%s' "$value"
+}
+
+distapp_install_fetch() {
+    local source="$1"
+    local dest="$2"
+    if [[ -n "${DISTAPP_INSTALL_BASE_URL:-}" ]]; then
+        source="${DISTAPP_INSTALL_BASE_URL%/}/${source##*/}"
+    fi
+    if [[ -f "$source" ]]; then
+        cat "$source" >"$dest"
+    else
+        curl -fsSL "$source" -o "$dest"
+    fi
+}
+
+distapp_install_docker_compose() {
+    if [[ -n "${DISTAPP_INSTALL_DOCKER_COMPOSE_CMD:-}" ]]; then
+        # shellcheck disable=SC2086
+        ${DISTAPP_INSTALL_DOCKER_COMPOSE_CMD} "$@"
+    else
+        docker compose "$@"
+    fi
+}
+
 set -e
 set -o pipefail
 
-baseDir="$PWD"
-
-workDir="$baseDir"
-mkdir -p $workDir
-
-cd $workDir
+workDir="${DISTAPP_INSTALL_WORKDIR:-$PWD}"
+mkdir -p "$workDir"
+cd "$workDir"
 
 if [ -e .completed ]; then
-    echo "DistApp may already downloaded in $workDir. Run 'docker compose -f "$workDir/docker-compose.yml" up -d'"
+    echo "DistApp may already downloaded in $workDir. Run 'docker compose -f \"$workDir/docker-compose.yml\" up -d'"
     exit 1
 fi
 
-read -p "Enter admin password (default: auto generated): " adminPass </dev/tty
+distapp_install_read "Enter admin password (default: auto generated): " adminPass
 adminPass=${adminPass:-$(gen_password)}
-read -p "Enter S3 endpoint: " s3Endpoint </dev/tty
-read -p "Enter S3 region (default: auto): " s3Region </dev/tty
-s3Region=${s3Region:-auto}
-read -p "Enter S3 access key: " s3AccessKey </dev/tty
-read -p "Enter S3 secret key: " s3SecretKey </dev/tty
+
+distapp_install_read "Do you already have an S3-compatible service? (y/N): " hasS3
+hasS3=${hasS3:-N}
+if [[ "$hasS3" =~ ^[Yy]$ ]]; then
+    distapp_install_read "Enter S3 endpoint: " s3Endpoint
+    distapp_install_read "Enter S3 region (default: auto): " s3Region
+    s3Region=${s3Region:-auto}
+    distapp_install_read "Enter S3 access key: " s3AccessKey
+    distapp_install_read "Enter S3 secret key: " s3SecretKey
+else
+    echo "Setting up a bundled SeaweedFS S3 service."
+    s3AccessKey=${s3AccessKey:-$(gen_password)}
+    s3SecretKey=${s3SecretKey:-$(gen_password)}
+    distapp_install_read "Enter S3 endpoint reachable by DistApp and end-user devices (default: http://localhost:5533): " s3Endpoint
+    s3Endpoint=${s3Endpoint:-http://localhost:5533}
+    s3Region="auto"
+fi
 
 echo -e "This script will download docker compose configuration in $workDir directory"
 echo
 
 IFS=""
-envBase="$(curl -fsSL https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose-base.env)"
-echo $envBase >docker-compose-base.env
+distapp_install_fetch "https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose-base.env" "docker-compose-base.env"
 
 dbAuthToken=$(echo "sqld:$(gen_password)" | base64)
 
-envContent="$(curl -fsSL https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose.env)"
-echo $envContent >docker-compose.env
+distapp_install_fetch "https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose.env" "docker-compose.env"
 
 if [[ "$(uname)" == "Darwin" ]]; then
     function sed_cmd() {
-        sed -i '' $@
+        sed -i '' "$@"
     }
 else
     function sed_cmd() {
-        sed -i $@
+        sed -i "$@"
     }
 fi
 
@@ -59,14 +102,24 @@ sed_cmd -e "s|.*NUXT_S3_SECRET_ACCESS_KEY=.*|NUXT_S3_SECRET_ACCESS_KEY=$s3Secret
 sed_cmd -e "s|.*NUXT_JWT_KEY=.*|NUXT_JWT_KEY=$(gen_password)|" docker-compose.env
 sed_cmd -e "s|.*NUXT_APP_CONFIG_API_AUTH_KEY=.*|NUXT_APP_CONFIG_API_AUTH_KEY=$(gen_password)|" docker-compose.env
 
-dockerComposeContent="$(curl -fsSL https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose.yml)"
-echo $dockerComposeContent >docker-compose.yml
+distapp_install_fetch "https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose.yml" "docker-compose.yml"
+
+if [[ ! "$hasS3" =~ ^[Yy]$ ]]; then
+    distapp_install_fetch "https://github.com/yunusefendi52/distapp/raw/refs/heads/main/public/docker/docker-compose-s3.yml" "docker-compose-s3.yml"
+    cat >.env <<ENV
+S3_ACCESS_KEY_ID=$s3AccessKey
+S3_SECRET_ACCESS_KEY=$s3SecretKey
+ENV
+    distapp_install_docker_compose -f "$workDir/docker-compose-s3.yml" up -d
+    echo "Bundled S3 started at $s3Endpoint"
+fi
 
 echo "Docker compose configured in $workDir"
-echo "Now run 'docker compose -f "$workDir/docker-compose.yml" up -d'"
+echo "Now run 'docker compose -f \"$workDir/docker-compose.yml\" up -d'"
 echo
 echo "Admin Username: admin"
 echo "Admin Password: $adminPass"
+echo "S3 Endpoint: $s3Endpoint"
 echo "Open http://localhost:3000"
 
-echo "do not delete this" >.completed
+echo "completed at: $(date -u '+%Y-%m-%dT%H:%M:%SZ')" >.completed
