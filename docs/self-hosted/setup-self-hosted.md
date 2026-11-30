@@ -1,5 +1,9 @@
 # Setup Self Hosted
 
+::: tip DistApp Managed
+Want to skip the server setup? Use [DistApp Managed](https://distapp.app/) and start distributing your apps right away.
+:::
+
 ## Prerequisites
 
 - S3. It must be reachable from the end-user devices that upload and download artifacts, either over the internet or your local network. DistApp uses signed URLs.
@@ -33,15 +37,4 @@ curl -fsSL https://distapp.app/install.sh | bash
 
 Then run the `docker compose` command printed by the script.
 
-Now you can access it in http://localhost:8754.
-
-You can change the host port (left side) in `docker-compose.yml`, for example:
-
-```yaml
-ports:
-  - "5173:3000"
-```
-
-::: tip
-Existing installations may still publish DistApp on port `3000`.
-:::
+Once the containers are running, open [http://localhost:8754](http://localhost:8754) in your browser to access DistApp.
