@@ -33,4 +33,4 @@ curl -fsSL https://distapp.app/install.sh | bash
 
 Then run the `docker compose` command printed by the script.
 
-Once the containers are running, open [http://localhost:8754](http://localhost:8754) in your browser to access DistApp.
+Once the containers are running, open [http://localhost:3000](http://localhost:3000) in your browser to access DistApp.

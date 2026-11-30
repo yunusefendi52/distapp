@@ -2,7 +2,9 @@ services:
   distapp:
     image: 5yunus2efendi/distapp:latest
     ports:
-      - "8754:3000"
+      - "3000:3000"
+    expose:
+      - 3000
     env_file:
       - docker-compose-base.env
       - docker-compose.env

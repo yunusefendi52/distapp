@@ -194,6 +194,6 @@ echo
 echo_style bold "Next steps"
 echo "  1. Review config:  $workDir/docker-compose.env"
 echo "  2. Start:          docker compose -f \"$workDir/docker-compose.yml\" up -d"
-echo "  3. Open:           $(echo_style green_bold "http://localhost:8754")"
+echo "  3. Open:           $(echo_style green_bold "http://localhost:3000")"
 
 echo "completed at: $(date -u '+%Y-%m-%dT%H:%M:%SZ')" >.completed

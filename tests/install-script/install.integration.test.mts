@@ -51,7 +51,7 @@ describe.skipIf(!shouldRunIntegration || !dockerComposeAvailable)('install.sh in
 
     const s3EndpointForHost = 'http://127.0.0.1:5733'
     const s3EndpointForDistAppContainer = 'http://host.docker.internal:5733'
-    const distAppEndpoint = 'http://127.0.0.1:8754'
+    const distAppEndpoint = 'http://127.0.0.1:3000'
     const inputFile = join(workDir, 'input.txt')
     writeFileSync(inputFile, `adminpass\nn\n${s3EndpointForHost}\n`)
 
