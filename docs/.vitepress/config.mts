@@ -8,7 +8,7 @@ export default defineConfig({
     // https://vitepress.dev/reference/default-theme-config
     nav: [
       { text: 'Home', link: '/' },
-      { text: 'DistApp Managed', link: 'https://distapp.app' },
+      { text: 'Try DistApp', link: 'https://distapp.app' },
       { text: 'CLI', link: '/cli/cli-usage' },
     ],
 

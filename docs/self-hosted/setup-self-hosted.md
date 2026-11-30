@@ -1,9 +1,5 @@
 # Setup Self Hosted
 
-::: tip DistApp Managed
-Want to skip the server setup? Use [DistApp Managed](https://distapp.app/) and start distributing your apps right away.
-:::
-
 ## Prerequisites
 
 - S3. It must be reachable from the end-user devices that upload and download artifacts, either over the internet or your local network. DistApp uses signed URLs.
