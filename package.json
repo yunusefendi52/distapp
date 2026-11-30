@@ -18,6 +18,8 @@
     "e2e": "playwright test",
     "e2e-ui": "bun run e2e --ui-port=8080 --ui-host=127.0.0.1",
     "tests": "vitest test",
+    "test:install-script": "vitest run --config tests/install-script/vitest.node.config.mts",
+    "test:install-script:integration": "RUN_INSTALL_INTEGRATION=1 vitest run --config tests/install-script/vitest.integration.config.mts",
     "build-cli": "bun build cli/cli.ts --target node > cli/cli.mjs",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",

@@ -45,7 +45,7 @@ bun run docs:build       # Build docs
 ## Environment Setup
 **Required `.env`** (copy from `public/docker/docker-compose-base.env` and `public/docker/docker-compose.env`):
 - `NUXT_DB_URL`, `NUXT_DB_AUTH_TOKEN` — Turso/SQLite database
-- `NUXT_S3_ENDPOINT`, `NUXT_S3_ACCESS_KEY_ID`, `NUXT_S3_SECRET_ACCESS_KEY` — S3-compatible storage (MinIO, R2, SeaweedFS)
+- `NUXT_S3_ENDPOINT`, `NUXT_S3_ACCESS_KEY_ID`, `NUXT_S3_SECRET_ACCESS_KEY` — S3-compatible storage (SeaweedFS, R2, or other S3-compatible)
 - `NUXT_JWT_KEY`, `NUXT_APP_CONFIG_API_AUTH_KEY` — Auth secrets
 - `NUXT_CLERK_SECRET_KEY`, `NUXT_PUBLIC_CLERK_PUBLISHABLE_KEY` — Clerk auth (optional)
 - `NUXT_PUBLIC_GOOGLE_CLIENT_ID` — Google OAuth (optional)

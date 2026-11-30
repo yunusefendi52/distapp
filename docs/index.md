@@ -7,6 +7,9 @@ hero:
   # tagline: Docs API
   actions:
     - theme: brand
+      text: Get Started Free
+      link: https://distapp.app
+    - theme: alt
       text: Overview
       link: /overview/what-is-distapp
     - theme: alt

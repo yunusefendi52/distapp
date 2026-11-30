@@ -1,0 +1,21 @@
+# Bootstrap/example S3 setup for DistApp using SeaweedFS.
+# Review and adapt this configuration for your own security, compliance,
+# backup, network exposure, and credential-management requirements before
+# using it in production.
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.55
+    ports:
+      - "5733:8333"
+    command: "mini -dir=/data -ip.bind=0.0.0.0 -s3.port=8333 -webdav=false -admin.ui=false -s3.port.iceberg=0 -s3.port.lance=0 -s3.allowedOrigins=${S3_ALLOWED_ORIGINS}"
+    env_file:
+      - docker-compose.env
+    environment:
+      # Review allowed origins for your security requirements. "*" allows all origins.
+      S3_ALLOWED_ORIGINS: "*"
+      S3_BUCKET: distapp
+    volumes:
+      - seaweedfs_data:/data
+
+volumes:
+  seaweedfs_data:

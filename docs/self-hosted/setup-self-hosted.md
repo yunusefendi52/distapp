@@ -2,58 +2,35 @@
 
 ## Prerequisites
 
-- S3. Should be accessible on the internet. We use signed-url.
+- S3. It must be reachable from the end-user devices that upload and download artifacts, either over the internet or your local network. DistApp uses signed URLs.
 - Docker installed in your server
 
-### Setup S3
+## Setup S3
 
-You can use any Amazon S3 compatible API, such as Cloudflare R2. If you want to host S3 your self you can use minio or seaweeedfs, make sure the service is accessible for download/upload on the internet, we use signed-url for user to download directly on S3 service.
+DistApp requires an S3-compatible storage service. It must be reachable from end-user devices that upload and download artifacts (internet or local network), because DistApp uses signed URLs.
 
-If you already have running S3 service, make sure there is a bucket "distapp" and create access key and secret key, which we'll use later. Skip this and continue to [Setup DistApp](#setup-distapp)
+- **Have S3 already?** Make sure there is a bucket named `distapp`, then provide its endpoint, region, access key, and secret key during [Setup DistApp](#setup-distapp).
+- **Don’t have S3?** The install script can set up a bundled [SeaweedFS](https://github.com/seaweedfs/seaweedfs) S3 service (default port `5733`).
 
-If you want to deploy minio yourself, run this sample. Update the key accordingly.
-
-```bash
-curl -fsSL https://distapp.app/docker/docker-compose-minio.yml | docker compose -f /dev/stdin up -d
-```
-
-The default key is:
-```bash
-Access Key: minioadmin
-Secret Key: 043ec277661d48bebab2972fd6043ebf
-```
-
-Make sure the service is accessible on the internet, you also have to make sure SSL is setup, it is up to you how you setup this whether you are using load balancer or access directly
+::: warning
+The bundled SeaweedFS setup is a bootstrap starting point. Review it for your security and compliance requirements before use.
+:::
 
 ::: tip
 If you happen to use load balancer (i.e nginx) and encounter a **413 (Request Entity Too Large)** error, make sure to configure it to accept request size larger than your package-at least 200MB
 :::
 
-### Setup DistApp
+## Setup DistApp
 
-First, create a diretory to store all the configurations
-
-``` bash
-mkdir -p distapp && cd distapp
-```
-
-And then run script below and follow the guide to setup S3
+Run the install script below and follow the guide to set up S3. By default it creates a `distapp` directory in your current location, downloads the compose configuration there, and tells you the `docker compose` command to run.
 
 ```bash
 curl -fsSL https://distapp.app/install.sh | bash
+
+# Optional: install into a specific parent directory (creates /opt/distapp)
+# DISTAPP_INSTALL_WORKDIR=/opt curl -fsSL https://distapp.app/install.sh | bash
 ```
 
-Then you can run DistApp
+Then run the `docker compose` command printed by the script.
 
-```bash
-docker compose up -d
-```
-
-Now you can access it in http://localhost:3000.
-
-The default port is 3000, you can change the host port (left side) in docker-compose.yml. Example port 5173:
-
-```yaml
-ports:
-    - 3000:3000 -> 5173:3000
-```
+Once the containers are running, open [http://localhost:8754](http://localhost:8754) in your browser to access DistApp.
