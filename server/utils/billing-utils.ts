@@ -48,7 +48,7 @@ export async function tryReportUsageBill(event: H3Event<EventHandlerRequest>, or
             userId: orgOwner.id!,
         },
     })
-    if (!customers.result.items.length) {
+    if (!customers.items.length) {
         throw createError({
             message: `You're not subscribed to our usage based plan yet.`,
         })
@@ -62,7 +62,7 @@ export async function tryReportUsageBill(event: H3Event<EventHandlerRequest>, or
         events: [
             {
                 name: "storage-usage",
-                externalCustomerId: orgOwner.id!,
+                external_customer_id: orgOwner.id!,
                 metadata: {
                     storageSize: storageSizeUnit,
                 },

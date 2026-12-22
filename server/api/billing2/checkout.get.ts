@@ -25,10 +25,8 @@ export default defineEventHandler(async event => {
     const discountUser = getDiscountByUser(event.context.auth.userId)
     if (discountUser && !discountId) {
         try {
-            const discount = await polar.discounts.get({
-                id: discountUser,
-            })
-            if (validateIfDiscountValid(discount)) {
+            const discount = await polar.discounts.get(discountUser)
+            if (validateIfDiscountValid(discount.ends_at)) {
                 discountId = discount.id   
             }
         } catch (e) {
@@ -39,13 +37,13 @@ export default defineEventHandler(async event => {
     try {
         const checkout = await polar.checkouts.create({
             products: [getPolarEnv().productId],
-            customerEmail: user.email,
-            externalCustomerId: event.context.auth.userId,
+            customer_email: user.email,
+            external_customer_id: event.context.auth.userId,
             metadata: userMetadata,
-            customerMetadata: userMetadata,
-            discountId: discountId || undefined,
-            allowDiscountCodes: false,
-            successUrl: `${checkoutOrigin}/api/billing/checkout-confirmation`,
+            customer_metadata: userMetadata,
+            discount_id: discountId || undefined,
+            allow_discount_codes: false,
+            success_url: `${checkoutOrigin}/api/billing/checkout-confirmation`,
         })
         return checkout.url
     } catch (e) {

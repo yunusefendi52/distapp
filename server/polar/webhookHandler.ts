@@ -3,9 +3,8 @@ import {
     handleWebhookPayload,
 } from "@polar-sh/adapter-utils";
 import {
-    WebhookVerificationError,
-    validateEvent,
-} from "@polar-sh/sdk/webhooks";
+    webhooks,
+} from "@polar-sh/sdk/2026-10";
 import {
     type H3Event,
     createError,
@@ -29,16 +28,16 @@ export const Webhooks = ({
             "webhook-signature": getHeader(event, "webhook-signature") ?? "",
         };
 
-        let webhookPayload: ReturnType<typeof validateEvent>;
+        let webhookPayload: Awaited<ReturnType<typeof webhooks.validateEvent>>;
 
         try {
-            webhookPayload = validateEvent(
+            webhookPayload = await webhooks.validateEvent(
                 requestBody!,
                 webhookHeaders,
                 webhookSecret,
             );
         } catch (error) {
-            if (error instanceof WebhookVerificationError) {
+            if (error instanceof webhooks.PolarWebhookVerificationError) {
                 console.error("Failed to verify webhook event", error);
                 setResponseStatus(event, 403);
                 return { received: false };

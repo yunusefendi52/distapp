@@ -126,7 +126,7 @@ export type SubscriptionSyncData = {
     product_name: string;
     variant_name: string;
     user_name: string;
-    user_email: string;
+    user_email: string | null;
     status: string;
     status_formatted: string;
     card_brand: string | undefined;

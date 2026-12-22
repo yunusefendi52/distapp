@@ -16,14 +16,14 @@ export default defineEventHandler(async event => {
 
     const activeSubs = await getActiveSubs(event.context.auth.userId)
 
-    const isCancelled = activeSubs?.endsAt ? true : false
+    const isCancelled = activeSubs?.cancel_at_period_end ?? false
     return {
         plan: activeSubs?.product.name,
         planPrice: activeSubs?.amount,
         status: activeSubs?.status,
         statusFormatted: activeSubs?.status,
-        endsAt: activeSubs?.endsAt,
-        renewsAt: activeSubs?.currentPeriodEnd,
+        endsAt: activeSubs?.ends_at,
+        renewsAt: activeSubs?.current_period_end,
         isCancelled: isCancelled,
         doNotShow: false,
     }
