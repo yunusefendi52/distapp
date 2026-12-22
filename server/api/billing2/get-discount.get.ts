@@ -1,5 +1,3 @@
-import type { Discount } from "@polar-sh/sdk/models/components/discount.js"
-
 export default defineEventHandler(async event => {
     if (!isBillingEnabled(event)) {
         return undefined
@@ -11,27 +9,26 @@ export default defineEventHandler(async event => {
     }
 
     const polar = createPollar()
-    const discount = await polar.discounts.get({
-        id: discountId,
-    })
-    if (!validateIfDiscountValid(discount)) {
+    const discount = await polar.discounts.get(discountId)
+    if (!validateIfDiscountValid(discount.ends_at)) {
         return undefined;
     }
 
-    const basisPoints: number = (discount as any).basisPoints || 0
+    const basisPoints = "basis_points" in discount ? discount.basis_points : 0
     return {
         basisPoints: basisPoints,
-        maxRedemptions: discount.maxRedemptions,
-        startsAt: discount.startsAt,
-        endsAt: discount.endsAt,
+        maxRedemptions: discount.max_redemptions,
+        startsAt: discount.starts_at,
+        endsAt: discount.ends_at,
     }
 })
 
-export function validateIfDiscountValid(discount: Discount) {
+export function validateIfDiscountValid(discountEndsAt: string | null) {
     const now = new Date()
     const nowDate = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    const endsAt = discountEndsAt ? new Date(discountEndsAt) : null
     // Validate only if discount has expiry
-    if (discount.endsAt && nowDate >= discount.endsAt) {
+    if (endsAt && nowDate >= endsAt) {
         return false
     }
 

@@ -6,12 +6,7 @@ export async function getActiveSubs(userId: string) {
         },
         limit: 2,
         sorting: ['-started_at']
-    }).then(e => e.result.items).then(e => e && e.length ? e[0]: undefined)
-    if (activeSubs && (
-        activeSubs.status === 'active'
-        || activeSubs.status === 'past_due')) {
-        return activeSubs
-    }
+    }).then(e => e.items.find(s => s.status === 'active' || s.status === 'past_due'))
     return activeSubs
 }
 
@@ -30,8 +25,8 @@ export default defineEventHandler(async event => {
         })
     }
 
-    const { customerPortalUrl } = await polar.customerSessions.create({
-        customerId: activeSubs.customerId,
+    const { customer_portal_url } = await polar.customerSessions.create({
+        customer_id: activeSubs.customer_id,
     })
-    return customerPortalUrl
+    return customer_portal_url
 })

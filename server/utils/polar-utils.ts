@@ -1,13 +1,13 @@
-import { Polar } from "@polar-sh/sdk"
+import { createPolar as createPolarSdk } from "@polar-sh/sdk/2026-10"
 
 export function getPolarTestMode() {
     return process.env.NUXT_POLAR_TEST_MODE === 'true'
 }
 
 export function createPollar() {
-    const polar = new Polar({
+    const polar = createPolarSdk({
         accessToken: getPolarEnv().accessToken,
-        server: getPolarTestMode() ? 'sandbox' : 'production',
+        environment: getPolarTestMode() ? 'sandbox' : 'production',
     })
     return polar
 }

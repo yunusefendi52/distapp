@@ -11,10 +11,12 @@ export default defineEventHandler(async event => {
     const isCancel = isCancelStr === 'true'
     const polar = createPollar()
     const activeSubs = await getActiveSubs(event.context.auth.userId)
-    await polar.subscriptions.update({
-        id: activeSubs!.id,
-        subscriptionUpdate: {
-            cancelAtPeriodEnd: isCancel,
-        },
+    if (!activeSubs) {
+        throw createError({
+            message: `You cannot update subscription. You don't have subscription.`
+        })
+    }
+    await polar.subscriptions.update(activeSubs.id, {
+        cancel_at_period_end: isCancel,
     })
 })

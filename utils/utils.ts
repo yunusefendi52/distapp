@@ -127,6 +127,19 @@ export function formatSimpleDate(value: string | undefined) {
     }).format(new Date(value)) : '-'
 }
 
+export function formatDateOnly(value: string | undefined) {
+    return value ? new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'long',
+    }).format(new Date(value)) : '-'
+}
+
+export function formatDateTime(value: string | undefined) {
+    return value ? new Intl.DateTimeFormat(undefined, {
+        dateStyle: 'long',
+        timeStyle: 'short',
+    }).format(new Date(value)) : '-'
+}
+
 export function safeRedirect(value?: string | null): string | undefined {
     if (!value) {
         return undefined
